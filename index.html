@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT PREMED 3 — Bank Soal Responsi 2019-2023</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+
+  /* SPLASH */
+  #splash {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px; padding: 30px; text-align: center;
+  }
+  .splash-logo { font-size: 56px; margin-bottom: 8px; }
+  .splash-title { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .splash-sub { color: var(--muted); font-size: 1rem; line-height: 1.6; max-width: 480px; }
+  .splash-stats {
+    display: flex; gap: 24px; flex-wrap: wrap; justify-content: center;
+    margin: 16px 0;
+  }
+  .stat-chip {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 8px 20px;
+    font-size: 0.85rem; color: var(--muted);
+  }
+  .stat-chip b { color: var(--text); }
+  .splash-settings { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 28px; max-width: 400px; width: 100%; }
+  .splash-settings h3 { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .setting-row label { font-size: 0.95rem; }
+  .toggle { position: relative; width: 44px; height: 24px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: var(--border); border-radius: 12px; cursor: pointer; transition: .3s; }
+  .slider:before { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: .3s; }
+  input:checked + .slider { background: var(--accent); }
+  input:checked + .slider:before { transform: translateX(20px); }
+  .timer-input { display: flex; align-items: center; gap: 8px; }
+  .timer-input input[type=number] {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 4px 10px; font-size: 0.95rem; width: 64px; text-align: center;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: var(--radius); color: #fff;
+    font-size: 1.1rem; font-weight: 700; padding: 14px 48px;
+    cursor: pointer; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s;
+    margin-top: 8px;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(79,142,247,0.4); }
+
+  /* MAIN LAYOUT */
+  #app { display: none; height: 100vh; flex-direction: row; }
+  #app.active { display: flex; }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 260px; min-width: 220px;
+    background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 16px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sidebar-title { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  #timer-display {
+    font-size: 1.5rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums;
+    margin: 4px 0;
+  }
+  #timer-display.warning { color: var(--warning); }
+  #timer-display.danger { color: var(--danger); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width .3s; }
+  .progress-text { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .nav-grid {
+    padding: 12px; overflow-y: auto; flex: 1;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+    align-content: start;
+  }
+  .nav-btn {
+    aspect-ratio: 1; border-radius: 8px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 0.72rem; font-weight: 600;
+    cursor: pointer; position: relative; transition: all .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.current { border-color: var(--accent); background: rgba(79,142,247,0.15); color: var(--accent); }
+  .nav-btn.answered { background: rgba(34,197,94,0.12); border-color: var(--success); color: var(--success); }
+  .nav-btn.answered.current { background: rgba(34,197,94,0.25); }
+  .nav-btn.flagged::after {
+    content: ''; position: absolute; top: 2px; right: 2px;
+    width: 7px; height: 7px; background: var(--warning); border-radius: 50%;
+  }
+  .nav-btn.wrong { background: rgba(239,68,68,0.12); border-color: var(--danger); color: var(--danger); }
+  .sidebar-footer {
+    padding: 12px 16px; border-top: 1px solid var(--border); flex-shrink: 0;
+  }
+  .btn-submit {
+    width: 100%; padding: 10px; border-radius: 10px;
+    background: var(--success); border: none; color: #fff; font-weight: 700;
+    cursor: pointer; font-size: 0.9rem; transition: opacity .2s;
+  }
+  .btn-submit:hover { opacity: 0.88; }
+  .btn-submit.disabled { background: var(--border); color: var(--muted); cursor: default; }
+
+  /* MAIN CONTENT */
+  #content {
+    flex: 1; overflow-y: auto; padding: 28px 36px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  @media (max-width: 768px) {
+    #app { flex-direction: column; }
+    #sidebar { width: 100%; height: auto; max-height: 200px; }
+    #content { padding: 16px; }
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .q-counter {
+    font-size: 0.85rem; color: var(--muted);
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 14px;
+  }
+  .q-topic {
+    font-size: 0.78rem; color: var(--accent);
+    background: rgba(79,142,247,0.1); border: 1px solid rgba(79,142,247,0.25);
+    border-radius: 999px; padding: 4px 12px;
+  }
+  .q-subtopic {
+    font-size: 0.78rem; color: var(--muted);
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px;
+  }
+  .btn-flag {
+    margin-left: auto; background: transparent; border: 1.5px solid var(--border);
+    border-radius: 8px; color: var(--muted); padding: 6px 14px; cursor: pointer;
+    font-size: 0.82rem; display: flex; align-items: center; gap: 6px; transition: all .15s;
+  }
+  .btn-flag:hover, .btn-flag.active { border-color: var(--warning); color: var(--warning); background: rgba(245,158,11,0.08); }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 32px;
+  }
+  .q-number { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .q-text { font-size: 1.05rem; line-height: 1.7; color: var(--text); }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .option-btn {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 14px 18px; cursor: pointer;
+    font-size: 0.95rem; color: var(--text); text-align: left;
+    transition: all .15s; line-height: 1.5;
+  }
+  .option-btn:hover:not(.disabled) { border-color: var(--accent); background: rgba(79,142,247,0.06); }
+  .option-btn.selected:not(.correct):not(.wrong) { border-color: var(--accent); background: rgba(79,142,247,0.12); }
+  .option-btn.correct { border-color: var(--success); background: rgba(34,197,94,0.1); color: var(--success); }
+  .option-btn.wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); color: var(--danger); }
+  .option-btn.disabled { cursor: default; }
+  .opt-letter {
+    width: 28px; min-width: 28px; height: 28px;
+    border-radius: 50%; background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .option-btn.correct .opt-letter { background: var(--success); color: #fff; }
+  .option-btn.wrong .opt-letter { background: var(--danger); color: #fff; }
+  .option-btn.selected:not(.correct):not(.wrong) .opt-letter { background: var(--accent); color: #fff; }
+
+  /* EXPLANATION */
+  .explanation {
+    margin-top: 16px; background: rgba(79,142,247,0.05);
+    border: 1px solid rgba(79,142,247,0.2); border-radius: 12px;
+    padding: 18px 22px; display: none; animation: fadeIn .3s;
+  }
+  .explanation.show { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+  .exp-header { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+  .exp-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 3px 10px; border-radius: 6px; }
+  .exp-label.correct { background: rgba(34,197,94,0.2); color: var(--success); }
+  .exp-label.wrong { background: rgba(239,68,68,0.2); color: var(--danger); }
+  .exp-key { font-size: 0.82rem; color: var(--muted); background: var(--card); border-radius: 6px; padding: 3px 10px; }
+  .exp-skdi { font-size: 0.78rem; color: var(--accent2); background: rgba(124,58,237,0.12); border-radius: 6px; padding: 3px 10px; }
+  .exp-text { font-size: 0.92rem; line-height: 1.7; color: var(--text); }
+
+  /* NAV BUTTONS */
+  .nav-btns {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    justify-content: space-between;
+  }
+  .btn-nav {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); padding: 10px 22px;
+    cursor: pointer; font-size: 0.9rem; font-weight: 600;
+    transition: all .15s;
+  }
+  .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-nav.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: transparent; color: #fff;
+  }
+  .btn-nav.primary:hover { opacity: 0.88; }
+
+  /* RESULT SCREEN */
+  #result { display: none; padding: 40px 32px; max-width: 900px; margin: 0 auto; }
+  #result.active { display: block; }
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 36px 40px; text-align: center; margin-bottom: 28px;
+  }
+  .result-emoji { font-size: 56px; margin-bottom: 12px; }
+  .result-score { font-size: 3.5rem; font-weight: 900; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .result-label { font-size: 1.1rem; color: var(--muted); margin-top: 4px; }
+  .result-stats {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin: 20px 0;
+  }
+  .r-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .r-stat .val { font-size: 1.6rem; font-weight: 800; }
+  .r-stat .lbl { font-size: 0.8rem; color: var(--muted); }
+  .r-stat.g .val { color: var(--success); }
+  .r-stat.r .val { color: var(--danger); }
+  .r-stat.y .val { color: var(--warning); }
+  .btn-restart {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: var(--radius); color: #fff;
+    font-size: 1rem; font-weight: 700; padding: 12px 36px;
+    cursor: pointer; transition: opacity .2s;
+  }
+  .btn-restart:hover { opacity: 0.85; }
+  .result-review h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+  .review-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 24px; margin-bottom: 14px; text-align: left;
+  }
+  .review-item .q-badge {
+    display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge { font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .badge.correct { background: rgba(34,197,94,0.15); color: var(--success); }
+  .badge.wrong { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .badge.skip { background: rgba(148,163,184,0.15); color: var(--muted); }
+  .review-q { font-size: 0.95rem; color: var(--text); margin-bottom: 10px; line-height: 1.6; }
+  .review-ans { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+  .review-ans .ans-val { font-weight: 600; }
+  .review-ans .ans-val.c { color: var(--success); }
+  .review-ans .ans-val.w { color: var(--danger); }
+  .review-exp { font-size: 0.85rem; color: var(--text); line-height: 1.6; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .top-bar-extra {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 8px 16px; flex-shrink: 0;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* TOGGLE RANDOMIZE */
+  .randomize-toggle {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 14px; font-size: 0.78rem; color: var(--muted);
+    margin-left: auto;
+  }
+  .randomize-toggle input { display: none; }
+  .randomize-toggle label { cursor: pointer; }
+  .mini-slider { display: inline-block; width: 32px; height: 18px; background: var(--border); border-radius: 9px; cursor: pointer; position: relative; transition: .3s; vertical-align: middle; }
+  .mini-slider:before { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; background: #fff; border-radius: 50%; transition: .3s; }
+  input:checked ~ .mini-slider { background: var(--accent); }
+  input:checked ~ .mini-slider:before { transform: translateX(14px); }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">🩺</div>
+  <div class="splash-title">CBT PREMED 3</div>
+  <div class="splash-sub">Bank Soal Responsi 2019–2023<br>Anatomi · Histologi · Biokimia · Fisiologi</div>
+  <div class="splash-stats">
+    <div class="stat-chip"><b id="total-count">0</b> Soal</div>
+    <div class="stat-chip"><b>4</b> Topik</div>
+    <div class="stat-chip"><b>5</b> Angkatan</div>
+  </div>
+  <div class="splash-settings">
+    <h3>Pengaturan Ujian</h3>
+    <div class="setting-row">
+      <label>Acak urutan soal</label>
+      <label class="toggle"><input type="checkbox" id="opt-shuffle-q" checked><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <label>Acak urutan opsi</label>
+      <label class="toggle"><input type="checkbox" id="opt-shuffle-o" checked><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <label>Durasi (menit)</label>
+      <div class="timer-input">
+        <input type="number" id="opt-duration" value="90" min="10" max="300" step="5">
+        <span style="color:var(--muted);font-size:0.85rem">menit</span>
+      </div>
+    </div>
+  </div>
+  <button class="btn-start" id="btn-start">Mulai Ujian &rarr;</button>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">CBT Premed 3</div>
+      <div id="timer-display">90:00</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="progress-text" id="prog-text">0 dijawab</div>
+    </div>
+    <div class="top-bar-extra">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div>Dijawab</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Saat ini</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div>Flag</div>
+    </div>
+    <div class="nav-grid" id="nav-grid"></div>
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <input type="checkbox" id="toggle-shuffle" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;">
+        <label for="toggle-shuffle" style="font-size:0.8rem;color:var(--muted);cursor:pointer;">Acak urutan soal</label>
+      </div>
+      <button class="btn-submit" id="btn-submit">Selesai &amp; Lihat Skor</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+    <div class="topbar">
+      <div class="q-counter" id="q-counter">Soal 1 / 64</div>
+      <div class="q-topic" id="q-topic"></div>
+      <div class="q-subtopic" id="q-subtopic"></div>
+      <button class="btn-flag" id="btn-flag">🚩 Tandai Ragu</button>
+    </div>
+    <div class="question-card">
+      <div class="q-number" id="q-number">Soal 1</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="explanation" id="explanation">
+        <div class="exp-header">
+          <span class="exp-label" id="exp-label">Benar</span>
+          <span class="exp-key" id="exp-key"></span>
+          <span class="exp-skdi" id="exp-skdi"></span>
+        </div>
+        <div class="exp-text" id="exp-text"></div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-nav" id="btn-prev">&larr; Sebelumnya</button>
+      <button class="btn-nav" id="btn-next">Selanjutnya &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result">
+  <div class="result-card">
+    <div class="result-emoji" id="res-emoji">🎉</div>
+    <div class="result-score" id="res-score">0/64</div>
+    <div class="result-label" id="res-pct">0%</div>
+    <div class="result-stats">
+      <div class="r-stat g"><div class="val" id="res-correct">0</div><div class="lbl">Benar</div></div>
+      <div class="r-stat r"><div class="val" id="res-wrong">0</div><div class="lbl">Salah</div></div>
+      <div class="r-stat y"><div class="val" id="res-skip">0</div><div class="lbl">Belum Dijawab</div></div>
+    </div>
+    <div id="res-breakdown" style="font-size:0.85rem;color:var(--muted);margin-bottom:20px;"></div>
+    <button class="btn-restart" id="btn-restart">Ulangi Ujian</button>
+  </div>
+  <div class="result-review" id="review-list">
+    <h2>Pembahasan Lengkap</h2>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const BANK = [{"id": 1, "topic": "Biokimia", "subtopic": "Empedu", "question": "Garam empedu dan asam empedu merupakan hasil degradasi dari senyawa apakah?", "options": ["Kolesterol", "Hemoglobin", "Bilirubin", "Trigliserida", "Biliverdin"], "answer": 0, "explanation": "Garam empedu adalah steroid yang dibuat oleh sel hepatosit dan berasal dari kolesterol di hati. Kolesterol dikonversi menjadi asam empedu primer (asam kolat dan asam kenodeoksikolat) kemudian terkonjugasi dengan glisin atau taurin membentuk garam empedu. Hemoglobin (B) adalah prekursor pigmen empedu (bilirubin), bukan garam empedu. Bilirubin (C) adalah pigmen empedu, produk degradasi heme dari hemoglobin. Trigliserida (D) adalah lemak netral, bukan prekursor empedu. Biliverdin (E) adalah pigmen hijau, hasil awal oksidasi heme, yang kemudian direduksi menjadi bilirubin.", "skdi": "— (Biokimia dasar)"}, {"id": 2, "topic": "Biokimia", "subtopic": "Empedu", "question": "Pada percobaan uji garam empedu (uji Hay), jika empedu encer ditambah serbuk belerang, apakah yang akan terjadi?", "options": ["Serbuk belerang mengendap", "Serbuk belerang terapung", "Serbuk belerang terlarut sempurna", "Larutan berubah warna menjadi hitam", "Terbentuk endapan putih"], "answer": 0, "explanation": "Pada uji Hay (untuk garam empedu): empedu encer yang mengandung garam empedu akan menurunkan tegangan permukaan air sehingga serbuk belerang akan TENGGELAM/MENGENDAP (bukan terapung). Jika empedu tidak ada atau encer sekali, serbuk belerang terapung karena tegangan permukaan air masih tinggi. Terapung (B) adalah hasil negatif (tanpa garam empedu). Terlarut (C) tidak tepat karena belerang tidak larut air. Hitam (D) bukan hasil percobaan ini. Endapan putih (E) adalah hasil uji klorida (AgCl).", "skdi": "— (Biokimia praktikum)"}, {"id": 3, "topic": "Biokimia", "subtopic": "Empedu", "question": "Uji apakah yang digunakan untuk mendeteksi adanya asam empedu?", "options": ["Uji Pettenkofer", "Uji Fouchet", "Uji Gmelin", "Uji Smith", "Uji Hay"], "answer": 0, "explanation": "Uji Pettenkofer menggunakan fruktosa (sukrosa) dan H2SO4 pekat untuk mendeteksi ASAM EMPEDU — menghasilkan warna merah ceri jika positif. Uji Fouchet (B), Gmelin (C), dan Smith (D) adalah uji untuk PIGMEN EMPEDU (bilirubin/biliverdin), bukan asam empedu. Uji Hay (E) mendeteksi garam empedu melalui penurunan tegangan permukaan.", "skdi": "— (Biokimia praktikum)"}, {"id": 4, "topic": "Biokimia", "subtopic": "Enzim pencernaan", "question": "Enzim yang dibentuk oleh pankreas dalam keadaan tidak aktif (zimogen) adalah?", "options": ["Tripsinogen", "Lipase", "Amilase", "Pepsin", "Renin"], "answer": 0, "explanation": "Tripsinogen adalah bentuk inaktif (zimogen) dari tripsin, disekresikan oleh pankreas dan diaktivasi oleh enterokinase di duodenum. Lipase (B) dan amilase (C) pankreas disekresikan dalam bentuk aktif. Pepsin (D) dihasilkan lambung (bukan pankreas) dari pepsinogen. Renin (E) adalah enzim ginjal yang mengatur tekanan darah (beda dengan rennin lambung bayi).", "skdi": "— (Biokimia/Fisiologi dasar)"}, {"id": 5, "topic": "Biokimia", "subtopic": "Enzim pencernaan", "question": "Pigmen empedu merupakan hasil degradasi dari?", "options": ["Hemoglobin pada sel darah merah", "Kolesterol", "Asam lemak", "Trigliserida", "Lipoprotein"], "answer": 0, "explanation": "Pigmen empedu (bilirubin dan biliverdin) adalah produk degradasi dari gugus heme hemoglobin yang berasal dari eritrosit yang sudah tua/rusak. Proses: hemoglobin → heme + globin → biliverdin → bilirubin. Kolesterol (B) adalah prekursor garam/asam empedu. Asam lemak (C), trigliserida (D), dan lipoprotein (E) adalah komponen lipid, bukan prekursor pigmen empedu.", "skdi": "— (Biokimia dasar)"}, {"id": 6, "topic": "Biokimia", "subtopic": "Enzim pencernaan", "question": "Seorang mahasiswa FK melakukan percobaan daya amilolitis: 5 cc saliva + 5 cc amilum masak 1% diinkubasi 37°C. Lalu dilakukan uji Iod setiap menit. Saat diinkubasi 1 menit pertama, diambil 1 tetes dan ditetesi larutan Iod, hasilnya berwarna ungu. Senyawa apakah yang paling mungkin telah terbentuk?", "options": ["Amilodekstrin", "Eritrodekstrin", "Maltosa", "Glukosa", "Amilopektin"], "answer": 0, "explanation": "Pada proses hidrolisis amilum oleh amilase saliva, terjadi degradasi bertahap: Amilum (biru-hitam dengan Iod) → Amilodekstrin (ungu) → Eritrodekstrin (merah) → Akrodekstrin/Maltodekstrin (tidak berwarna) → Maltosa → Glukosa. Warna ungu menandakan stadium amilodekstrin, yaitu rantai amilum yang sudah mulai dipotong namun masih cukup panjang. Eritrodekstrin (B) menghasilkan warna merah. Maltosa (C) dan glukosa (D) tidak bereaksi dengan Iod (tidak berwarna). Amilopektin (E) adalah komponen amilum utuh, bereaksi ungu-merah dengan Iod, namun pertanyaan menanyakan produk yang TERBENTUK setelah 1 menit inkubasi.", "skdi": "— (Biokimia praktikum)"}, {"id": 7, "topic": "Biokimia", "subtopic": "Enzim pencernaan", "question": "Pada percobaan pencernaan protein oleh pepsin (Tabung 1: 1 cc pepsin + 1 cc HCl 0,4% + 2 potong Karmin Fibrin, diinkubasi 37°C). Apakah hasil yang paling tepat?", "options": ["Karmin fibrin mengecil dan tercerna, cairan menjadi merah", "Karmin fibrin tetap, tidak ada perubahan", "Karmin fibrin membengkak, tidak tercerna", "Karmin fibrin terlarut sempurna tanpa sisa", "Karmin fibrin mengendap di dasar tabung"], "answer": 0, "explanation": "Pepsin bekerja optimal pada pH 1,5–2,5 (asam). HCl 0,4% menyediakan lingkungan asam yang optimal. Karmin fibrin (protein bertanda merah) akan dipecah oleh pepsin → mengecil dan tercerna, cairan menjadi merah karena karmin terlepas. Jika tanpa HCl (hanya air): KF tetap (B). Jika pepsin dipanaskan dulu (rusak) lalu + HCl: KF membengkak karena kondisi asam tanpa enzim aktif (C). KF tidak pernah terlarut sempurna dalam satu tahap (D). KF mengendap (E) bukan gambaran yang benar.", "skdi": "— (Biokimia praktikum)"}, {"id": 8, "topic": "Biokimia", "subtopic": "Enzim pencernaan", "question": "Pada percobaan daya amilolitis: Tabung 2 berisi 5 cc saliva yang dipanaskan hingga mendidih lalu didinginkan + 5 cc amilum masak 1%. Setelah uji Iod, hasilnya tetap biru. Apa alasannya?", "options": ["Enzim amilase rusak karena pemanasan sehingga tidak dapat menghidrolisis amilum", "HCl menghambat kerja amilase", "Suhu inkubasi terlalu rendah", "Amilum sudah terurai menjadi glukosa", "Substrat amilum terlalu banyak"], "answer": 0, "explanation": "Pemanasan hingga mendidih (100°C) menyebabkan denaturasi enzim amilase — struktur protein enzim rusak secara ireversibel sehingga aktivitas katalitiknya hilang. Amilum tidak terhidrolisis → uji Iod tetap biru (menandakan amilum masih utuh). HCl (B) bukan yang ditambahkan di tabung ini. Suhu inkubasi (C) bukan penyebab — masalahnya adalah enzim sudah rusak. Amilum tidak terurai (D) — itulah yang dibuktikan. Jumlah substrat (E) tidak relevan di sini.", "skdi": "— (Biokimia praktikum)"}, {"id": 9, "topic": "Biokimia", "subtopic": "Enzim pencernaan", "question": "Amilase pankreas mengubah amilum menjadi?", "options": ["Maltosa", "Glukosa", "Fruktosa", "Laktosa", "Sukrosa"], "answer": 0, "explanation": "Amilase (ptialin/amilase saliva & amilase pankreas) mengubah pati/amilum menjadi MALTOSA (disakarida). Maltosa kemudian dipecah lebih lanjut oleh maltase di brush border usus halus menjadi glukosa. Glukosa (B) adalah produk akhir setelah maltase bekerja, bukan produk langsung amilase. Fruktosa (C), laktosa (D), dan sukrosa (E) adalah gula lain yang tidak dihasilkan dari hidrolisis amilum oleh amilase.", "skdi": "— (Biokimia dasar)"}, {"id": 10, "topic": "Biokimia", "subtopic": "Enzim pencernaan", "question": "Percobaan menggunakan: 2 cc susu + 1 cc ekstrak pankreas + 4 tetes fenol merah + 1 tetes Na2CO3 2%, diinkubasi 37°C. Tujuan penambahan Na-karbonat (Na2CO3) pada percobaan ini adalah?", "options": ["Menetralisir asam dan menciptakan suasana basa agar lipase bekerja optimal", "Mengemulsikan lemak dalam susu", "Mendenaturasi protein susu", "Sebagai substrat reaksi enzim", "Mengaktifkan tripsinogen menjadi tripsin"], "answer": 0, "explanation": "Na2CO3 (natrium karbonat) bersifat basa lemah. Fungsinya: (1) menetralisir asam lemak yang terbentuk saat lipase memecah lemak, dan (2) menciptakan suasana basa optimal untuk kerja lipase pankreas. Emulsifikasi (B) dilakukan oleh garam empedu, bukan Na2CO3. Denaturasi protein (C) bukan tujuan prosedur ini. Na2CO3 bukan substrat enzim (D). Tripsinogen diaktifkan oleh enterokinase, bukan Na2CO3 (E).", "skdi": "— (Biokimia praktikum)"}, {"id": 11, "topic": "Biokimia", "subtopic": "Uji urin", "question": "Pada percobaan Schift (reduksi asam urat), asam urat + Na2CO3 kemudian diteteskan ke kertas saring lalu diberi larutan AgNO3. Apakah hasil akhir yang diperoleh?", "options": ["Bercak hitam pada kertas saring", "Endapan putih pada larutan", "Larutan berwarna merah lembayung", "Gelembung gas", "Bercak kuning pada kertas saring"], "answer": 0, "explanation": "Uji Schift untuk asam urat: Asam urat + Na2CO3 → endapan putih sodium urat. Saat larutan diteteskan ke kertas saring + AgNO3, asam urat mereduksi Ag+ menjadi Ag0 (perak metalik) → BERCAK HITAM. Ini membuktikan daya reduksi asam urat. Endapan putih (B) adalah sebelum diteteskan ke kertas saring. Merah lembayung (C) adalah hasil uji Murexide. Gelembung gas (D) bukan ciri uji ini. Bercak kuning (E) adalah hasil uji xantroprotein.", "skdi": "— (Biokimia praktikum)"}, {"id": 12, "topic": "Biokimia", "subtopic": "Uji urin", "question": "Apakah uji yang digunakan untuk membuktikan adanya asam urat dalam urin?", "options": ["Uji Folin dan uji Schift", "Uji Biuret dan uji Enzimatik", "Uji Murexide dan uji Pikrat", "Uji Benedikt dan uji Gmelin", "Uji Garam Amonium dan uji Smith"], "answer": 0, "explanation": "Asam urat dalam urin dibuktikan dengan: (1) Uji Folin dan (2) Uji Schift. Keduanya mendeteksi adanya asam urat melalui sifat reduksinya. Uji Biuret & Enzimatik (B) adalah uji untuk ureum. Uji Murexide (C) mendeteksi asam urat dengan cara lain (hasil ungu kemerahan), uji pikrat untuk kreatinin. Uji Benedikt (D) untuk gula reduksi, uji Gmelin untuk pigmen empedu. Uji garam amonium (E) untuk ammonia dalam urin.", "skdi": "— (Biokimia praktikum)"}, {"id": 13, "topic": "Biokimia", "subtopic": "Uji urin", "question": "Pada uji pikrat (Jaffé reaction) dengan urin didapat hasil berwarna merah-jingga. Apakah senyawa yang terbukti ada di dalam urin tersebut?", "options": ["Kreatinin", "Asam urat", "Ureum", "Amonia", "Glukosa"], "answer": 0, "explanation": "Uji pikrat (reaksi Jaffé): kreatinin + asam pikrat jenuh + NaOH → membentuk kompleks kreatinin-pikrat berwarna MERAH JINGGA/ORANYE. Reaksi ini spesifik untuk kreatinin. Asam urat (B) diuji dengan Folin atau Schift. Ureum (C) diuji dengan Biuret atau Enzimatik. Amonia (D) diuji dengan uji garam amonium (berwarna kemerahan + bau amonia). Glukosa (E) diuji dengan Benedikt.", "skdi": "— (Biokimia praktikum)"}, {"id": 14, "topic": "Biokimia", "subtopic": "Uji urin", "question": "Apakah dua uji yang digunakan untuk membuktikan adanya ureum dalam urin?", "options": ["Uji Biuret dan uji Enzimatik", "Uji Folin dan uji Schift", "Uji Murexide dan uji Pikrat", "Uji Garam Amonium dan uji Klorida", "Uji Benedikt dan uji Gmelin"], "answer": 0, "explanation": "Ureum dalam urin dibuktikan dengan: (1) Uji Biuret: mendeteksi ikatan peptida (ureum punya 2 gugus amino) — hasil positif merah lembayung, dan (2) Uji Enzimatik: menggunakan enzim urease dari kedelai yang memecah ureum menjadi CO2 + NH3. Folin & Schift (B) untuk asam urat. Murexide & pikrat (C) untuk asam urat dan kreatinin. Garam amonium & klorida (D) untuk ammonia dan klorida. Benedikt & gmelin (E) untuk gula reduksi dan pigmen empedu.", "skdi": "— (Biokimia praktikum)"}, {"id": 15, "topic": "Biokimia", "subtopic": "Uji urin", "question": "Pada uji klorida dengan menggunakan AgNO3, dihasilkan endapan berwarna apa?", "options": ["Endapan putih AgCl", "Endapan hitam perak", "Endapan kuning", "Larutan merah bata", "Larutan biru"], "answer": 0, "explanation": "Uji klorida: urin + AgNO3 → terbentuk AgCl (perak klorida) yang berupa ENDAPAN PUTIH (presipitat). Reaksi: Ag⁺ + Cl⁻ → AgCl↓ (putih). Endapan hitam (B) adalah perak metalik hasil reduksi pada uji Schift. Endapan kuning (C) bukan ciri reaksi ini. Merah bata (D) adalah hasil positif uji Benedikt. Larutan biru (E) adalah hasil negatif Benedikt atau reaksi Iod dengan amilum.", "skdi": "— (Biokimia praktikum)"}, {"id": 16, "topic": "Biokimia", "subtopic": "Protein", "question": "Albumin + HNO3 pekat → hasilnya berwarna kuning. Uji apakah ini, dan apa yang terdeteksi?", "options": ["Uji Xantroprotein; mendeteksi asam amino dengan inti benzena (aromatik)", "Uji Biuret; mendeteksi ikatan peptida", "Uji Millon; mendeteksi gugus monofenol", "Uji Benedict; mendeteksi gula reduksi", "Uji Salting Out; mendeteksi protein globular"], "answer": 0, "explanation": "Uji Xantroprotein: protein + HNO3 pekat → nitrasi gugus benzena → warna KUNING. Positif untuk asam amino aromatik (tirosin, triptofan, fenilalanin). Uji Biuret (B) menggunakan NaOH + CuSO4 → ungu, untuk ikatan peptida. Uji Millon (C) menggunakan larutan merkuri → merah, spesifik untuk tirosin (monofenol). Uji Benedict (D) untuk gula reduksi → merah bata. Salting out (E) menggunakan garam konsentrasi tinggi untuk mengendapkan protein.", "skdi": "— (Biokimia praktikum)"}, {"id": 17, "topic": "Biokimia", "subtopic": "Protein", "question": "Pada uji Millon, asam amino apakah yang memberikan hasil positif (warna merah)?", "options": ["Tirosin", "Triptofan", "Fenilalanin", "Arginin", "Histidin"], "answer": 0, "explanation": "Uji Millon spesifik untuk asam amino dengan gugus MONOFENOL — yaitu TIROSIN. Pereaksi Millon (merkuri dalam asam nitrat) bereaksi dengan gugus hidroksifenil tirosin menghasilkan warna MERAH. Triptofan (B) memberikan warna ungu dengan uji Ehrlich, dan positif xantroprotein. Fenilalanin (C) tidak punya gugus OH bebas pada cincinnya, negatif Millon. Arginin (D) dan histidin (E) adalah asam amino basa, tidak spesifik untuk Millon.", "skdi": "— (Biokimia praktikum)"}, {"id": 18, "topic": "Biokimia", "subtopic": "Protein", "question": "Albumin dapat larut jika ditambah NaOH dan juga larut jika ditambah HCl. Sifat protein apakah yang ditunjukkan?", "options": ["Amfoter", "Hidrofobik", "Lipofilik", "Koagulatif", "Denaturatif"], "answer": 0, "explanation": "Protein bersifat AMFOTER — dapat bereaksi sebagai asam maupun basa. Protein memiliki gugus amino (-NH2) yang bersifat basa dan gugus karboksil (-COOH) yang bersifat asam. Oleh karena itu, protein dapat larut dalam larutan asam (HCl) maupun basa (NaOH). Hidrofobik (B) artinya menghindari air. Lipofilik (C) artinya larut dalam lemak. Koagulatif (D) berarti cenderung menggumpal. Denaturatif (E) berarti mudah terdenaturasi.", "skdi": "— (Biokimia dasar)"}, {"id": 19, "topic": "Biokimia", "subtopic": "Protein", "question": "Protein dapat dipisahkan satu sama lain dengan menggunakan larutan garam konsentrasi tinggi. Ini merupakan dasar teori dari uji apakah?", "options": ["Salting out protein", "Uji Biuret", "Uji Millon", "Uji Xantroprotein", "Uji koagulasi"], "answer": 0, "explanation": "SALTING OUT: penambahan garam konsentrasi tinggi (mis. ammonium sulfat) mengganggu lapisan air (hidrasi) yang mengelilingi protein, menyebabkan protein mengendap/presipitasi. Berbeda protein memiliki titik presipitasi berbeda, sehingga bisa dipisahkan. Biuret (B) untuk mendeteksi ikatan peptida. Millon (C) untuk tirosin. Xantroprotein (D) untuk asam amino aromatik. Koagulasi (E) adalah denaturasi oleh panas.", "skdi": "— (Biokimia dasar)"}, {"id": 20, "topic": "Biokimia", "subtopic": "Protein", "question": "Sebutkan jumlah minimal asam amino esensial pada manusia dewasa. Manakah berikut ini yang BUKAN asam amino esensial?", "options": ["Alanin", "Leusin", "Isoleusin", "Valin", "Triptofan"], "answer": 0, "explanation": "10 asam amino esensial (tidak dapat disintesis tubuh, harus dari makanan): Arginin, Histidin, Leusin, Isoleusin, Fenilalanin, Tirosin, Triptofan, Valin, Metionin, Lisin (mnemonik: ARGi HaLo ISO FENI TiTRip VaMiLi). ALANIN adalah asam amino NON-ESENSIAL — dapat disintesis tubuh dari piruvat melalui transaminasi. Leusin (B), Isoleusin (C), Valin (D), dan Triptofan (E) semuanya esensial.", "skdi": "— (Biokimia dasar)"}, {"id": 21, "topic": "Histologi", "subtopic": "Traktus Digestivus", "question": "Pada preparat histologi esofagus, apakah jenis epitel yang melapisnya?", "options": ["Epitel berlapis gepeng tanpa kornifikasi (ESSNC)", "Epitel kolumner selapis", "Epitel kuboid selapis", "Epitel transisional", "Epitel berlapis gepeng dengan kornifikasi"], "answer": 0, "explanation": "Esofagus dilapisi oleh epitel berlapis gepeng TANPA kornifikasi (Epithelium Squamosum Stratificatum Non-Cornificatum/ESSNC). Ini sesuai karena esofagus bertugas mengalirkan makanan (perlu tahan abrasi → berlapis gepeng) namun tidak terpapar udara kering (tidak perlu kornifikasi). Epitel kolumner selapis (B) melapisi usus halus dan lambung. Kuboid selapis (C) pada tubulus ginjal dan kelenjar kecil. Transisional (D) pada vesika urinaria dan ureter. Berlapis gepeng dengan kornifikasi (E) pada kulit (epidermis).", "skdi": "— (Histologi dasar)"}, {"id": 22, "topic": "Histologi", "subtopic": "Traktus Digestivus", "question": "Pada preparat histologi pankreas, sel apakah yang paling banyak terdapat di Insula Pancreatica (Pulau Langerhans)?", "options": ["Sel Beta", "Sel Alfa", "Sel Delta", "Sel F", "Sel sentroasiner"], "answer": 0, "explanation": "Komposisi sel Pulau Langerhans: Sel Beta (β) ~70% — menghasilkan INSULIN (menurunkan gula darah); Sel Alfa (α) ~20% — menghasilkan GLUKAGON; Sel Delta (δ) ~5-10% — menghasilkan SOMATOSTATIN; Sel F/PP ~1-2% — menghasilkan polipeptida pankreas. Sel Beta adalah yang TERBANYAK sehingga merupakan sel dominan. Sel sentroasiner (E) adalah sel eksokrin pankreas, bukan endokrin.", "skdi": "— (Histologi dasar)"}, {"id": 23, "topic": "Histologi", "subtopic": "Traktus Digestivus", "question": "Pada preparat histologi hepar, sel apakah yang berbentuk pipih di pinggir sinusoid dan berfungsi sebagai makrofag?", "options": ["Sel Kupffer", "Sel hepatosit", "Sel endotel", "Sel stelat (Ito)", "Sel natural killer"], "answer": 0, "explanation": "Sel Kupffer adalah makrofag residen hati yang terletak di sinusoid, berbentuk pipih dengan inti gelap, berfungsi memfagosit partikel, bakteri, dan eritrosit tua. Hepatosit (B) adalah sel utama hati, besar, bulat terang, berfungsi metabolisme. Endotel (C) melapisi sinusoid, bukan makrofag. Sel stelat/Ito (D) berada di celah Disse, berperan dalam penyimpanan vitamin A dan fibrosis. Sel NK (E) adalah limfosit, bukan makrofag residen.", "skdi": "— (Histologi dasar)"}, {"id": 24, "topic": "Histologi", "subtopic": "Traktus Digestivus", "question": "Pada preparat histologi glandula sublingualis, sel asinus apakah yang paling dominan?", "options": ["Sel mucocytus (mukous)", "Sel serocytus (serous)", "Campuran serous dan mukous seimbang", "Sel sentroasiner", "Sel mioepitel"], "answer": 0, "explanation": "Glandula sublingualis adalah kelenjar air liur yang DOMINAN MUKOUS: sebagian besar asinusnya adalah asinus mukous, dengan beberapa demiluna serous (semilunar Gianuzzi) di pinggirannya. Sebaliknya, glandula parotis dominan SEROUS, glandula submandibularis CAMPURAN (serousmukos dengan dominansi serous). Sel sentroasiner (D) ditemukan pada pankreas. Sel mioepitel (E) mengelilingi asinus namun bukan sel sekretorik dominan.", "skdi": "— (Histologi dasar)"}, {"id": 25, "topic": "Histologi", "subtopic": "Traktus Digestivus", "question": "Pada preparat histologi glandula parotis, sel asinus dominan adalah?", "options": ["Sel serocytus (serous murni)", "Sel mucocytus (mukous murni)", "Campuran serous dan mukous", "Sel sentroasiner", "Sel goblet"], "answer": 0, "explanation": "Glandula parotis adalah kelenjar liur TERBESAR dan mensekresikan SEKRET SEROUS MURNI (enzim amilase/ptialin). Histologis: asinus serous dengan sel bulat, inti bulat, sitoplasma granular. Berbeda dengan sublingualis (B, mukous) dan submandibularis (C, campuran/serousmukos). Sentroasiner (D) ada di pankreas eksokrin. Sel goblet (E) ada di mukosa usus.", "skdi": "— (Histologi dasar)"}, {"id": 26, "topic": "Histologi", "subtopic": "Traktus Digestivus", "question": "Bangunan yang berfungsi sebagai indera pengecap pada preparat histologi lingua (lidah) disebut?", "options": ["Gemma gustatoria (taste bud)", "Papilla filiformis", "Papilla fungiformis", "Kripte Lieberkuhn", "Nodulus limfoid"], "answer": 0, "explanation": "Gemma gustatoria (taste bud/kuncup pengecap) adalah organ sensorik pengecap yang terletak pada papilla circumvalata, fungiformis, dan foliata lidah. Tersusun dari sel reseptor pengecap dan sel penyangga. Papilla filiformis (B) tidak punya taste bud — hanya untuk mekanik. Papilla fungiformis (C) mengandung taste bud tapi pilihan A lebih spesifik menjawab nama strukturnya. Kripte Lieberkuhn (D) ada di usus. Nodulus limfoid (E) ada di appendix, ileum, dll.", "skdi": "— (Histologi dasar)"}, {"id": 27, "topic": "Histologi", "subtopic": "Traktus Digestivus", "question": "Epitel yang melapisi vesica fellea (kandung empedu) adalah?", "options": ["Epitel kolumner selapis dengan mikrovili", "Epitel berlapis gepeng tanpa kornifikasi", "Epitel kuboid selapis", "Epitel transisional", "Epitel kolumner bersilia"], "answer": 0, "explanation": "Vesika fellea (kandung empedu) dilapisi epitel KOLUMNER SELAPIS dengan mikrovili pada permukaan luminalnya, yang berperan dalam absorpsi air dan konsentrasi empedu. Mucosa membentuk lipatan-lipatan. ESSNC (B) melapisi esofagus. Kuboid selapis (C) pada kelenjar dan tubulus kecil. Transisional (D) pada saluran kemih. Kolumner bersilia (E) pada tuba uterina/oviduct.", "skdi": "— (Histologi dasar)"}, {"id": 28, "topic": "Histologi", "subtopic": "Traktus Digestivus", "question": "Preparat apendix vermiformis ditandai dengan bangunan khas berupa banyak nodulus limfoid. Apakah bangunan khas yang terlihat pada preparat ileum yang membedakannya dari jejunum?", "options": ["Peyer's patch (kumpulan nodulus limfoid yang besar)", "Brunner's glands", "Kripta Lieberkuhn lebih dalam", "Vili usus lebih tinggi dan rapat", "Plica circularis lebih banyak"], "answer": 0, "explanation": "Ciri khas ILEUM: terdapat Peyer's patch — kumpulan nodulus limfoid (MALT) yang besar dan banyak di mukosa dan submukosa. Brunner's glands (B) adalah ciri duodenum (kelenjar di submukosa). Kripta Lieberkuhn (C) ada di seluruh usus halus. Vili lebih tinggi (D) adalah ciri jejunum, bukan ileum. Plica circularis lebih banyak (E) adalah ciri jejunum; ileum memiliki plica yang lebih sedikit.", "skdi": "— (Histologi dasar)"}, {"id": 29, "topic": "Histologi", "subtopic": "Endokrin", "question": "Pada preparat histologi glandula thyroid, sel apakah yang mensekresikan hormon kalsitonin?", "options": ["Sel parafolikuler (sel C)", "Sel folikuler", "Sel koloid", "Sel basal", "Sel asidofil"], "answer": 0, "explanation": "Sel parafolikuler (sel C) menghasilkan KALSITONIN — hormon yang menurunkan kadar kalsium darah dengan menghambat osteoklast. Letaknya di antara folikel atau di pinggir folikel (tidak berbatasan langsung dengan lumen folikel). Sel folikuler (B) menghasilkan T3 dan T4 (hormon tiroid). Koloid (C) adalah substansi penyimpan tiroglobulin di lumen folikel, bukan sel. Sel basal (D) adalah sel induk epitel. Asidofil (E) adalah sel hipofisis anterior.", "skdi": "— (Histologi dasar)"}, {"id": 30, "topic": "Histologi", "subtopic": "Endokrin", "question": "Pada preparat histologi glandula pituitari (hipofisis), sel dengan warna jingga/coklat pada pewarnaan HE disebut?", "options": ["Sel asidofil (sel kromofil asidofil)", "Sel basofil (sel kromofil basofil)", "Sel kromofob", "Sel pituisit", "Sel neuroglial"], "answer": 0, "explanation": "Pada hipofisis anterior (adenohipofisis), sel kromofil terbagi: ASIDOFIL (warna jingga/coklat/merah muda) mensekresikan GH dan Prolaktin; BASOFIL (warna ungu/biru tua) mensekresikan TSH, ACTH, FSH, LH, MSH. Sel kromofob (C) tidak menyerap pewarna, terlihat pucat. Sel pituisit (D) dan neuroglial (E) ada di neurohipofisis (pars nervosa). Tips mudah: Asidofil = jingga; Basofil = ungu.", "skdi": "— (Histologi dasar)"}, {"id": 31, "topic": "Histologi", "subtopic": "Endokrin", "question": "Pada preparat glandula suprarenalis, zona yang menghasilkan hormon mineralokortikoid (aldosteron) adalah?", "options": ["Zona glomerulosa", "Zona fasciculata", "Zona reticularis", "Medula adrenal", "Korteks difus"], "answer": 0, "explanation": "Korteks adrenal memiliki 3 zona (dari luar ke dalam): (1) Zona glomerulosa → MINERALOKORTIKOID (aldosteron: mengatur Na+ dan K+); (2) Zona fasciculata → GLUKOKORTIKOID (kortisol, kortikosteron); (3) Zona reticularis → ANDROGEN (DHEA, androstenedion). Medula adrenal (D) menghasilkan KATEKOLAMIN (epinefrin, norepinefrin). Mnemonik: GFR = Garam (glomerulosa), Fruktosa (fasciculata), Reproduksi (reticularis).", "skdi": "— (Histologi dasar)"}, {"id": 32, "topic": "Histologi", "subtopic": "Endokrin", "question": "Sel pinealosit pada glandula pineal berfungsi menghasilkan hormon apakah yang mengatur irama sirkadian?", "options": ["Melatonin", "Oksitosin", "ADH (Vasopresin)", "Kalsitonin", "Somatostatin"], "answer": 0, "explanation": "Glandula pineal terletak di diensefalon (epithalamus). Sel utamanya adalah PINEALOSIT yang mensekresikan MELATONIN — hormon yang mengatur ritme sirkadian (siklus tidur-bangun), produksi meningkat dalam gelap dan menurun saat terang. Oksitosin (B) dan ADH (C) diproduksi di hipotalamus, disimpan di neurohipofisis. Kalsitonin (D) dari sel C tiroid. Somatostatin (E) dari hipotalamus dan sel delta pankreas.", "skdi": "— (Histologi dasar)"}, {"id": 33, "topic": "Histologi", "subtopic": "Urogenital", "question": "Pada preparat vesika urinaria, sel apakah yang khas terdapat pada lapisan terluar epitelnya (menghadap lumen) yang berfungsi mencegah urin masuk ke dinding?", "options": ["Sel payung (umbrella cell/sel peg)", "Sel kolumner", "Sel basal", "Sel goblet", "Sel macula densa"], "answer": 0, "explanation": "Vesika urinaria dilapisi EPITEL TRANSISIONAL (urotelium). Lapisan terluar yang berbatasan dengan lumen ditempati sel PAYUNG (umbrella cell/sel peg) — sel besar, bulat, dengan membran khusus (tight junction dan uroplakin) yang mencegah urin penetrasi ke dinding. Sel kolumner (B) ada di usus. Sel basal (C) adalah lapisan terdalam epitel transisional. Sel goblet (D) menghasilkan mukus di usus. Sel macula densa (E) ada di aparatus jukstaglomerularis ginjal.", "skdi": "— (Histologi dasar)"}, {"id": 34, "topic": "Histologi", "subtopic": "Urogenital", "question": "Pada preparat ginjal, struktur apakah yang terletak di polus vaskuler glomerulus dan merupakan bagian dari aparatus jukstaglomerularis?", "options": ["Aparatus jukstaglomerularis (sel JG + macula densa)", "Tubulus kontortus proksimal", "Tubulus kontortus distal", "Kapsula Bowman stratum parietal", "Arteri aferen"], "answer": 0, "explanation": "APARATUS JUKSTAGLOMERULARIS (AJG) terletak di polus vaskuler glomerulus dan terdiri dari: (1) Sel jukstaglomerularis (sel granular, di dinding arteri aferen) — mensekresikan RENIN; (2) Sel macula densa (di dinding TKD yang berdekatan dengan arteri aferen) — mendeteksi kadar NaCl; (3) Sel mesangial ekstraglomerularis. AJG berperan dalam regulasi tekanan darah dan GFR. TKP (B) dan TKD (C) tidak di polus vaskuler. Kapsula Bowman (D) ada di polus urinarius. Arteri aferen (E) adalah komponen, bukan keseluruhan AJG.", "skdi": "— (Histologi dasar)"}, {"id": 35, "topic": "Histologi", "subtopic": "Reproduksi Maskulina", "question": "Sel Leydig pada testis berfungsi menghasilkan hormon apakah, dan di mana letaknya?", "options": ["Testosteron; terletak di jaringan interstisial antara tubulus seminiferus", "Inhibin; terletak di dalam tubulus seminiferus", "Testosteron; terletak di dalam tubulus seminiferus", "FSH; terletak di jaringan interstisial", "GH; terletak di epitel tubulus"], "answer": 0, "explanation": "Sel LEYDIG (endocrinocytus interstitialis) terletak di JARINGAN INTERSTISIAL testis (di antara tubulus seminiferus), mengandung vakuol lemak, dan mensekresikan TESTOSTERON sebagai respons terhadap LH. Testosteron esensial untuk spermatogenesis dan karakter seksual sekunder pria. Inhibin (B) disekresikan oleh sel Sertoli (bukan Leydig). Sel Sertoli berada di DALAM tubulus seminiferus (bukan Leydig). FSH (D) adalah hormon, bukan produk sel Leydig. GH (E) diproduksi hipofisis.", "skdi": "— (Histologi dasar)"}, {"id": 36, "topic": "Histologi", "subtopic": "Reproduksi Feminina", "question": "Epitel yang melapisi uterus (endometrium) adalah?", "options": ["Epitel kolumner selapis (simpleks kolumner)", "Epitel berlapis gepeng tanpa kornifikasi", "Epitel transisional", "Epitel kuboid selapis", "Epitel berlapis kolumner"], "answer": 0, "explanation": "Endometrium uterus dilapisi epitel KOLUMNER SELAPIS (simpleks kolumner) dengan sel bersilia dan tidak bersilia. Di bawahnya terdapat kelenjar uterus (glandula endometrii) yang juga berlapis epitel kolumner. Epitel ini responsif terhadap hormon estrogen dan progesteron dalam siklus menstruasi. ESSNC (B) melapisi vagina dan esofagus. Transisional (C) di saluran kemih. Kuboid selapis (D) di kelenjar kecil. Berlapis kolumner (E) jarang ada di organ reproduksi.", "skdi": "— (Histologi dasar)"}, {"id": 37, "topic": "Histologi", "subtopic": "Reproduksi Feminina", "question": "Tiga fase siklus endometrium pada siklus menstruasi adalah?", "options": ["Fase menstruasi, fase proliferasi, fase sekresi", "Fase folikuler, fase luteal, fase ovulasi", "Fase iskhemia, fase regenerasi, fase sekresi", "Fase kompakta, fase spongiosa, fase basalis", "Fase estrogen, fase progesteron, fase regresi"], "answer": 0, "explanation": "3 fase endometrium: (1) FASE MENSTRUASI (hari 1-5): peluruhan stratum fungsionale akibat penurunan progesteron; (2) FASE PROLIFERASI (hari 5-14): regenerasi endometrium di bawah pengaruh estrogen; (3) FASE SEKRESI (hari 14-28): endometrium menebal dan kelenjar aktif mensekresi di bawah pengaruh progesteron. Fase folikuler, luteal, ovulasi (B) adalah fase siklus OVARIUM. Kompakta, spongiosa, basalis (D) adalah lapisan endometrium, bukan fase.", "skdi": "— (Histologi dasar)"}, {"id": 38, "topic": "Anatomi", "subtopic": "Traktus Digestivus", "question": "Ductus pancreaticus major (Wirsung) bermuara ke mana?", "options": ["Papilla duodeni major (Ampulla Vateri)", "Papilla duodeni minor", "Ductus choledochus", "Ductus cysticus", "Ductus hepaticus communis"], "answer": 0, "explanation": "Ductus pancreaticus major (Wirsung) bergabung dengan ductus choledochus membentuk Ampulla Vateri (hepatopancreatic ampulla), yang kemudian bermuara di PAPILLA DUODENI MAJOR pada dinding medial duodenum pars descendens. Papilla duodeni minor (B) adalah muara ductus pancreaticus accessorius (Santorini). Ductus choledochus (C) adalah ductus empedu yang bergabung dengan Wirsung — keduanya bersama bermuara di papilla major. Ductus cysticus (D) dan hepaticus communis (E) adalah komponen saluran empedu, bukan muara.", "skdi": "— (Anatomi dasar)"}, {"id": 39, "topic": "Anatomi", "subtopic": "Traktus Digestivus", "question": "Konstriksi fisiologis esofagus yang pertama terjadi setinggi apakah?", "options": ["Kartilago krikoid (pharyngooesophageal junction), setinggi VС6", "Hiatus aorticus diafragma", "Hiatus esofagus diafragma", "Arkus aorta (bronkhoaortik)", "Cardia gaster"], "answer": 0, "explanation": "Esofagus memiliki 3 konstriksi fisiologis: (1) KONSTRIKSI FARINGOOESOFAGEAL: setinggi kartilago krikoid, VС6 — penyempitan paling atas; (2) KONSTRIKSI AORTOBRONKIAL: setinggi arkus aorta dan bronkus utama kiri, VТ4-5; (3) KONSTRIKSI DIAFRAGMATIK: setinggi hiatus esofagus diafragma, VТ10. Hiatus aorticus (B) dilalui aorta, bukan esofagus. Hiatus esofagus (C) adalah konstriksi ke-3. Arkus aorta (D) adalah konstriksi ke-2. Cardia (E) adalah pintu masuk gaster.", "skdi": "— (Anatomi dasar)"}, {"id": 40, "topic": "Anatomi", "subtopic": "Traktus Digestivus", "question": "Ganglion otonom terbesar di rongga abdomen yang terlihat pada gambar preparat/specimen abdomen adalah?", "options": ["Ganglion coeliacus", "Ganglion hipogastrikus", "Ganglion mesenterikus superior", "Ganglion stellata", "Ganglion semilunar"], "answer": 0, "explanation": "GANGLION COELIACUS (solar plexus) adalah ganglion otonom terbesar di abdomen, terletak di sekitar aorta di dekat truncus coeliacus. Plexus yang menghubungkan di bagian bawahnya disebut plexus hypogastricus superior. Ganglion hipogastrikus (B) adalah plexus di pelvis, lebih kecil. Ganglion mesenterikus superior (C) ada di akar a. mesenterika superior. Ganglion stellata (D) ada di leher (servikotor). Ganglion semilunar (E) adalah nama lain ganglion coeliacus namun kurang umum.", "skdi": "— (Anatomi dasar)"}, {"id": 41, "topic": "Anatomi", "subtopic": "Peritoneum", "question": "Bangunan omentum minus terdiri dari?", "options": ["Ligamentum hepatogastricum dan ligamentum hepatoduodenale", "Ligamentum falciforme dan ligamentum teres hepatis", "Ligamentum coronarium dan ligamentum triangulare", "Ligamentum latum dan ligamentum cardinale", "Ligamentum hepatorenale dan ligamentum gastrolienale"], "answer": 0, "explanation": "Omentum minus adalah lipatan peritoneum yang menghubungkan hepar dengan gaster dan duodenum, terdiri dari: (1) Lig. HEPATOGASTRICUM (antara hati dan gaster); (2) Lig. HEPATODUODENALE (antara hati dan duodenum, berisi Triad Portal: v. porta, a. hepatica propria, ductus choledochus). Foramen Winslow (Foramen omentale/epiploicum) adalah pintu masuk bursa omentalis. Falciformis & teres hepatis (B) menggantung hepar ke dinding anterior. Coronarium & triangulare (C) menghubungkan hepar ke diafragma.", "skdi": "— (Anatomi dasar)"}, {"id": 42, "topic": "Anatomi", "subtopic": "Traktus Urinarius", "question": "Tiga konstriksi fisiologis ureter dari proksimal ke distal adalah?", "options": ["Ureteropelvic junction, persilangan vasa iliaca communis, vesicoureteric junction", "Ureteropelvic junction, persilangan aorta, hiatus diafragma", "Hiatus diafragma, persilangan a. renalis, vesicoureteric junction", "Pelvis renalis, ureteropelvic junction, orificium ureteris", "Ureteropelvic junction, ureter abdominalis, ureter pelvicus"], "answer": 0, "explanation": "3 konstriksi ureter: (1) URETEROPELVIC JUNCTION: transisi pelvis renalis ke ureter; (2) PERSILANGAN VAS. ILIACA COMMUNIS: saat ureter menyilang a/v iliaca communis di pintu pelvis; (3) VESICOURETERIC JUNCTION (VUJ): saat ureter masuk ke dinding vesika urinaria. Tempat-tempat ini penting karena batu saluran kemih tersering tersangkut di sini. Opsi B, C, D, E tidak sesuai dengan 3 konstriksi yang benar.", "skdi": "— (Anatomi dasar)"}, {"id": 43, "topic": "Anatomi", "subtopic": "Traktus Urinarius", "question": "Letak skeletopis ren dextra adalah setinggi?", "options": ["Vertebra thoracalis 12 – vertebra lumbalis 3", "Vertebra thoracalis 10 – vertebra lumbalis 2", "Vertebra thoracalis 11 – vertebra lumbalis 2", "Vertebra thoracalis 11 – vertebra lumbalis 3", "Vertebra lumbalis 1 – vertebra lumbalis 4"], "answer": 0, "explanation": "Letak skeletopis: Ren DEXTRA: VТ12 – VL3 (lebih rendah karena ditekan hepar). Ren SINISTRA: VТ11 – VL2. Inervasi ren: plexus renalis (cabang plexus coeliacus, ganglion coeliacus, plexus aorticus, n. splanchnicus major et minor). Opsi B dan C menggambarkan letak ren sinistra. Opsi D dan E tidak akurat.", "skdi": "— (Anatomi dasar)"}, {"id": 44, "topic": "Anatomi", "subtopic": "Genitalia Maskulina", "question": "Ductus deferens memiliki lamina muskularis berapa lapis, sehingga dapat dibedakan dari ductus epididimis?", "options": ["3 lapis (longitudinal-sirkuler-longitudinal)", "2 lapis (sirkuler dan longitudinal)", "1 lapis (sirkuler saja)", "4 lapis", "Tidak memiliki lamina muskularis"], "answer": 0, "explanation": "Ductus deferens memiliki dinding tebal dengan LAMINA MUSKULARIS 3 LAPIS: longitudinal dalam – sirkuler tengah – longitudinal luar. Lapisan ini memungkinkan peristaltik kuat untuk mendorong sperma saat ejakulasi. Ductus epididimis hanya memiliki 2 lapis otot polos (longitudinal & sirkuler tipis). Lamina muskularis 3 lapis ini adalah ciri khas yang membedakan ductus deferens secara histologis.", "skdi": "— (Histologi/Anatomi dasar)"}, {"id": 45, "topic": "Anatomi", "subtopic": "Genitalia Maskulina", "question": "Bagian penis yang termasuk pars libera (batang bebas penis) adalah?", "options": ["Corpus penis dan glans penis", "Crus penis", "Bulbus penis", "Radix penis", "Ligamentum suspensorium penis"], "answer": 0, "explanation": "Penis dibagi 2 bagian: (1) RADIX (akar): tersembunyi, terdiri dari crus penis (dua) dan bulbus penis; (2) PARS LIBERA/CORPUS (batang bebas): terdiri dari corpus cavernosum (dua) dan corpus spongiosum (mengandung urethra), berakhir sebagai GLANS PENIS. Crus penis (B) dan bulbus penis (C) adalah bagian radix. Radix penis (D) adalah bagian yang tersembunyi. Lig. suspensorium (E) adalah struktur fiksasi, bukan bagian penis itu sendiri.", "skdi": "— (Anatomi dasar)"}, {"id": 46, "topic": "Anatomi", "subtopic": "Genitalia Maskulina", "question": "Seorang pasien didiagnosis hypospadias tipe paling ringan. Di manakah letak meatus uretra externus pada kondisi ini yang paling sering?", "options": ["Mid shaft (tipe koronal/glandular)", "Penoscrotal", "Perineal", "Scrotal derajat 3", "Dorsal penis (epispadia)"], "answer": 0, "explanation": "Hypospadias adalah kelainan kongenital di mana meatus uretra externus berada di sisi VENTRAL (bawah) penis. Klasifikasi dari ringan ke berat: (1) Glandular/koronal (paling ringan, meatus di glans dekat corona), (2) Mid shaft, (3) Penoscrotal, (4) Scrotal, (5) Perineal (paling berat). Tipe yang paling SERING adalah tipe GLANDULAR/KORONAL atau MID SHAFT. Epispadia (E) adalah meatus di dorsal — beda penyakit dari hypospadias.", "skdi": "2 (Hypospadias)"}, {"id": 47, "topic": "Anatomi", "subtopic": "Genitalia Feminina", "question": "Ligamentum yang paling sering menjadi penyebab prolapsus uteri (rahim turun/mlorot) jika mengalami kelemahan adalah?", "options": ["Ligamentum cardinale (Mackenrodt) dan ligamentum sacrouterina", "Ligamentum latum uteri", "Ligamentum rotundum", "Ligamentum ovarii proprium", "Mesovarium"], "answer": 0, "explanation": "Fiksasi utama uterus agar tidak turun (prolaps) dilakukan oleh: (1) Lig. CARDINALE (Mackenrodt) — terkuat, dari serviks ke dinding pelvis lateral; (2) Lig. SACROUTERINA — dari serviks ke sacrum (S2). Lig. latum (B) adalah duplikat peritoneum yang lebar namun lemah sebagai penyangga. Lig. rotundum (C) mempertahankan anteversio uterus. Lig. ovarii proprium (D) menghubungkan ovarium ke uterus. Mesovarium (E) adalah mesenterium ovarium.", "skdi": "3A (Prolapsus uteri)"}, {"id": 48, "topic": "Anatomi", "subtopic": "Genitalia Feminina", "question": "Pada bagian manakah kehamilan ektopik paling sering terjadi?", "options": ["Ampulla tuba uterina (tuba fallopii)", "Isthmus tuba uterina", "Infundibulum tuba uterina", "Intramural", "Serviks uteri"], "answer": 0, "explanation": "Kehamilan ektopik (implantasi ovum terbuahi di luar kavum uteri) terjadi paling sering (±70%) di AMPULLA tuba uterina karena: (1) bagian terlebar, (2) tempat fertilisasi normal, (3) dindingnya tipis sehingga jika zigot tumbuh di sini dapat menyebabkan ruptur (kehamilan ektopik terganggu/KET) dengan perdarahan masif. Isthmus (B) tersempit sehingga jarang. Infundibulum (C) terbuka ke rongga peritoneum. Intramural (D) menembus miometrium. Serviks (E) paling jarang.", "skdi": "3B (Kehamilan ektopik terganggu)"}, {"id": 49, "topic": "Anatomi", "subtopic": "Genitalia Feminina", "question": "Posisi normal uterus pada wanita dewasa adalah?", "options": ["Antefleksi-anteversi", "Retrofleksi-retroversi", "Retrofleksi-anteversi", "Antefleksi-retroversi", "Neutroversi"], "answer": 0, "explanation": "Posisi normal uterus: ANTEFLEKSI (korpus uteri membengkok ke anterior terhadap serviks) dan ANTEVERSI (uterus secara keseluruhan miring ke anterior terhadap vagina). Kombinasi antefleksi-anteversi adalah posisi fisiologis. Retrofleksi-retroversi (B) adalah posisi yang bisa ditemukan tapi dianggap tidak normal jika kaku (dapat menimbulkan dismenore). Kombinasi lainnya (C, D) jarang.", "skdi": "— (Anatomi dasar)"}, {"id": 50, "topic": "Anatomi", "subtopic": "Genitalia Feminina", "question": "Pada tes kehamilan (testpack), hormon apakah yang dideteksi?", "options": ["Human Chorionic Gonadotropin (HCG)", "Luteinizing Hormone (LH)", "Follicle Stimulating Hormone (FSH)", "Progesteron", "Estradiol"], "answer": 0, "explanation": "Tes kehamilan mendeteksi HUMAN CHORIONIC GONADOTROPIN (HCG) — hormon yang diproduksi oleh trofoblas (syncytiotrophoblast) setelah implantasi. HCG mulai terdeteksi di urin sekitar 8-14 hari setelah HPMT (hari pertama menstruasi terakhir) atau 6-10 hari pasca ovulasi. HCG berfungsi mempertahankan korpus luteum agar terus memproduksi progesteron. HCG berikatan pada reseptor LH di korpus luteum. LH (B), FSH (C), progesteron (D), estradiol (E) tidak spesifik untuk kehamilan pada testpack.", "skdi": "— (Anatomi/Fisiologi reproduksi)"}, {"id": 51, "topic": "Fisiologi", "subtopic": "Ginjal", "question": "Seorang probandus yang berpuasa memiliki berat jenis urin yang lebih besar dibandingkan probandus yang minum air bebas. Apakah mekanisme yang menjelaskan hal ini?", "options": ["Kekurangan cairan meningkatkan osmolaritas plasma, menstimulasi sekresi ADH, meningkatkan reabsorpsi air di tubulus koligentes sehingga urin lebih pekat", "Puasa meningkatkan GFR sehingga lebih banyak zat terlarut terfiltrasi", "ADH dihambat saat puasa sehingga air tidak direabsorpsi", "ANP disekresi lebih banyak saat puasa untuk meningkatkan ekskresi natrium", "Aldosteron dihambat saat puasa sehingga natrium terekskresi lebih banyak"], "answer": 0, "explanation": "Mekanisme: Puasa → dehidrasi/kurang cairan → volume darah dan tekanan darah menurun, osmolaritas plasma meningkat (zat terlarut relatif lebih banyak) → Osmoreseptor hipotalamus teraktivasi → SEKRESI ADH MENINGKAT → ADH meningkatkan permeabilitas air di tubulus koligentes (melalui akuaporin-2) → air LEBIH BANYAK direabsorpsi → urin SEDIKIT dan PEKAT (BJ tinggi). GFR (B) tidak meningkat saat puasa. ADH tidak dihambat (C) — justru meningkat. ANP (D) disekresi saat volume berlebih. Aldosteron (E) justru meningkat saat dehidrasi (RAAS teraktif).", "skdi": "— (Fisiologi ginjal)"}, {"id": 52, "topic": "Fisiologi", "subtopic": "Ginjal", "question": "Seorang probandus minum air putih banyak. Volume urinnya lebih tinggi dibandingkan probandus yang minum minuman isotonik. Apa alasannya?", "options": ["Air murni menurunkan osmolaritas plasma, menghambat sekresi ADH, sehingga reabsorpsi air di tubulus koligentes minimal dan urin banyak", "Air murni meningkatkan GFR secara langsung", "Air murni mengandung elektrolit yang merangsang ekskresi", "Air murni merangsang sekresi aldosteron berlebihan", "Air murni mengaktifkan ANP yang menghambat aldosteron dan ADH sekaligus"], "answer": 0, "explanation": "Air murni (hipotonik) yang diminum banyak → osmolaritas plasma TURUN → osmoreseptor hipotalamus mati → SEKRESI ADH DIHAMBAT → tubulus koligentes kurang permeabel terhadap air → air tidak direabsorpsi banyak → urin BANYAK dan ENCER (BJ mendekati air). Minuman isotonik menjaga osmolaritas plasma tetap normal sehingga ADH tetap aktif normal dan volume urin tidak berubah banyak. Opsi B, C, D, E tidak tepat menggambarkan mekanisme dominan ini.", "skdi": "— (Fisiologi ginjal)"}, {"id": 53, "topic": "Fisiologi", "subtopic": "Ginjal", "question": "Apakah substansi yang lolos dari filtrasi glomerulus namun TIDAK pernah direabsorpsi oleh tubulus ginjal?", "options": ["Kreatinin", "Glukosa", "Asam amino", "Natrium", "Air"], "answer": 0, "explanation": "KREATININ adalah produk akhir metabolisme kreatin otot. Kreatinin terfiltrasi bebas di glomerulus dan hampir tidak direabsorpsi (sedikit disekresi aktif di TKP). Karena produksinya relatif konstan dan ekskresinya bergantung GFR, kreatinin digunakan sebagai marker fungsi ginjal. Glukosa (B) terfiltrasi tetapi SELURUHNYA direabsorpsi di TKP (jika < ambang batas). Asam amino (C) juga direabsorpsi di TKP. Natrium (D) dan air (E) direabsorpsi dalam jumlah besar di berbagai segmen tubulus.", "skdi": "— (Fisiologi ginjal)"}, {"id": 54, "topic": "Fisiologi", "subtopic": "Ginjal", "question": "Bagaimana mekanisme kerja ADH dalam mencegah dehidrasi pada orang yang sedang berpuasa?", "options": ["ADH meningkatkan perpindahan akuaporin-2 dari sitoplasma ke membran apikal sel tubulus koligentes, meningkatkan permeabilitas air", "ADH mengaktifkan pompa Na-K ATPase di tubulus koligentes", "ADH meningkatkan reabsorpsi natrium di ansa Henle pars ascendens", "ADH menstimulasi sekresi aldosteron dari korteks adrenal", "ADH menghambat GFR sehingga filtrasi berkurang"], "answer": 0, "explanation": "Mekanisme ADH: ADH (vasopresin) berikatan reseptor V2 di sel tubulus koligentes → aktivasi adenilat siklase → cAMP meningkat → PKA aktif → AKUAPORIN-2 (AQP-2) berpindah dari vesikel intraseluler ke MEMBRAN APIKAL → permeabilitas membran terhadap air meningkat → air dari lumen tubulus masuk ke sel secara osmosis → kemudian keluar ke interstisium melalui AQP-3/4 di membran basolateral → konsentrasi urin meningkat. Pompa Na-K (B), reabsorpsi Na ansa Henle (C), aldosteron (D), dan GFR (E) bukan mekanisme langsung ADH.", "skdi": "— (Fisiologi ginjal)"}, {"id": 55, "topic": "Fisiologi", "subtopic": "Reproduksi", "question": "Hormon apakah yang kadarnya melonjak 5 kali lipat sekitar 16 jam sebelum terjadinya ovulasi, sebagai akibat feedback positif dari estradiol?", "options": ["Luteinizing Hormone (LH)", "Follicle Stimulating Hormone (FSH)", "Progesteron", "Estradiol", "GnRH"], "answer": 0, "explanation": "LH SURGE: menjelang ovulasi, estradiol yang diproduksi folikel dominan mencapai kadar kritis → feedback POSITIF ke hipotalamus dan hipofisis → hipofisis melepaskan LH secara masif (LH surge) → LH surge memicu ovulasi sekitar 16-36 jam kemudian. Peningkatan LH bisa 5-10x lipat. FSH (B) juga sedikit meningkat tapi tidak sebesar LH. Progesteron (C) meningkat SETELAH ovulasi (corpus luteum). Estradiol (D) adalah pemicu feedback positif, bukan yang melonjak. GnRH (E) ada peningkatan pulse tapi bukan yang diukur klinisnya.", "skdi": "— (Fisiologi reproduksi)"}, {"id": 56, "topic": "Fisiologi", "subtopic": "Reproduksi", "question": "Hormon apakah yang dihasilkan oleh korpus luteum setelah ovulasi?", "options": ["Progesteron", "Estradiol saja", "FSH", "LH", "Testosteron"], "answer": 0, "explanation": "Setelah ovulasi, folikel yang pecah berubah menjadi KORPUS LUTEUM (badan kuning). Korpus luteum memproduksi PROGESTERON (utama) dan sedikit estradiol. Progesteron berfungsi: (1) mempersiapkan endometrium untuk implantasi (fase sekresi), (2) menghambat kontraksi miometrium, (3) mengatur suhu basal tubuh (meningkat 0,5°C pasca ovulasi). Jika tidak ada fertilisasi, korpus luteum berdegenerasi menjadi korpus albikans setelah ±14 hari. Jika ada kehamilan, HCG dari trofoblas mempertahankan korpus luteum. FSH (C) dan LH (D) adalah hormon hipofisis. Testosteron (E) diproduksi ovarium dalam jumlah kecil tetapi bukan produk utama korpus luteum.", "skdi": "— (Fisiologi reproduksi)"}, {"id": 57, "topic": "Fisiologi", "subtopic": "Reproduksi", "question": "Seorang wanita dengan siklus menstruasi 30 hari. Hari pertama menstruasi adalah 1 April. Pada tanggal berapakah ovulasi diperkirakan terjadi?", "options": ["16 April", "14 April", "10 April", "18 April", "20 April"], "answer": 0, "explanation": "Ovulasi terjadi 14 hari SEBELUM hari pertama menstruasi BERIKUTNYA. Jika siklus 30 hari, menstruasi berikutnya = 1 Mei. Ovulasi = 1 Mei – 14 hari = 17 April. Atau dihitung dari awal: fase folikuler = 30-14 = 16 hari. Jadi ovulasi hari ke-16 = 16 April (dihitung: 1 April hari ke-1, maka hari ke-16 = 16 April). Jawaban pilihan terbaik dari opsi yang tersedia adalah 16 April. Hari ke-14 (14 April) berlaku untuk siklus 28 hari, bukan 30 hari. Tanggal lainnya tidak sesuai perhitungan.", "skdi": "— (Fisiologi reproduksi)"}, {"id": 58, "topic": "Fisiologi", "subtopic": "Reproduksi", "question": "Setelah melahirkan, ibu menyusui merasakan kontraksi rahim. Hormon apakah yang berperan utama dalam kontraksi rahim saat menyusui?", "options": ["Oksitosin", "Prolaktin", "Estrogen", "Progesteron", "HCG"], "answer": 0, "explanation": "Saat menyusui, isapan bayi merangsang ujung saraf puting → sinyal ke hipotalamus → neurohipofisis melepaskan OKSITOSIN → oksitosin merangsang: (1) kontraksi sel mioepitel kelenjar susu (let-down reflex/milk ejection), dan (2) KONTRAKSI MIOMETRIUM uterus (after-birth cramps/nyeri nifas). Ini merupakan feedback positif. Prolaktin (B) berperan dalam produksi ASI (laktogenesis), bukan ejeksi. Estrogen (C) dan progesteron (D) tidak berperan langsung dalam kontraksi saat menyusui. HCG (E) untuk kehamilan.", "skdi": "— (Fisiologi reproduksi)"}, {"id": 59, "topic": "Fisiologi", "subtopic": "Reproduksi", "question": "Interleukin-2 disekresi oleh sel Th (T helper) saat respons imun terjadi, kemudian IL-2 menstimulasi sel Th yang sama agar berproliferasi. Apakah jenis regulasi hormon yang digambarkan tersebut?", "options": ["Autokrin", "Parakrin", "Endokrin (sirkulasi)", "Neurokrin", "Neural"], "answer": 0, "explanation": "AUTOKRIN: sel mensekresikan sinyal kimia yang bekerja pada reseptor di sel yang sama (self-stimulation). IL-2 disekresikan sel Th dan bekerja kembali pada sel Th itu sendiri untuk berproliferasi → ini AUTOKRIN. Parakrin (B): bekerja pada sel tetangga. Endokrin (C): melalui sirkulasi darah ke organ jauh. Neurokrin (D): transmisi melalui sinapsis saraf. Neural (E) adalah transmisi impuls saraf, bukan sinyal kimia yang disekresikan ke ECM.", "skdi": "— (Fisiologi/Imunologi dasar)"}, {"id": 60, "topic": "Fisiologi", "subtopic": "Reproduksi", "question": "Apakah kondisi yang disebut cryptorchidismus?", "options": ["Kegagalan testis turun ke dalam kantong skrotum selama perkembangan janin", "Tidak terbentuknya spermatozoa", "Testis yang mengalami torsi", "Operasi pengangkatan testis", "Infeksi pada epididimis"], "answer": 0, "explanation": "CRYPTORCHIDISMUS (undescended testis) adalah kondisi di mana satu atau kedua testis GAGAL TURUN ke dalam kantong skrotum sebelum kelahiran. Testis terbentuk di retroperitoneum dan normalnya turun ke skrotum pada trimester ke-3 kehamilan. Jika tidak turun, berisiko infertilitas (suhu tubuh >37°C menghambat spermatogenesis yang optimal pada 34-35°C), malignisasi, dan hernia inguinalis. Tidak ada sperma (B) = azoospermia. Torsi (C) = terpelintirnya testis. Pengangkatan (D) = orchiectomy. Infeksi epididimis (E) = epididimitis.", "skdi": "2 (Cryptorchidismus)"}, {"id": 61, "topic": "Fisiologi", "subtopic": "Reproduksi", "question": "Pada trimester ketiga kehamilan, hormon progesteron diproduksi oleh?", "options": ["Plasenta", "Korpus luteum saja", "Ovarium", "Plasenta dan korpus luteum", "Kelenjar adrenal"], "answer": 0, "explanation": "Produksi progesteron selama kehamilan: (1) Minggu 1-8: KORPUS LUTEUM gravidarum (dipertahankan oleh HCG). (2) Sekitar minggu 8-10 terjadi 'luteoplacental shift': PLASENTA mengambil alih produksi progesteron. (3) TRIMESTER 3: seluruh progesteron diproduksi oleh PLASENTA. Korpus luteum saja (B) hanya pada trimester 1 awal. Ovarium (C) tidak berperan di trimester 3. Kombinasi plasenta+korpus luteum (D) adalah peralihan di trimester 1 akhir-trimester 2. Adrenal (E) tidak memproduksi progesteron signifikan.", "skdi": "— (Fisiologi reproduksi)"}, {"id": 62, "topic": "Fisiologi", "subtopic": "Reproduksi", "question": "Apakah fungsi hormon progesteron (sebutkan 3 fungsi utama)? Pilih jawaban yang paling lengkap dan benar!", "options": ["Mempersiapkan endometrium untuk implantasi, menghambat kontraksi miometrium, dan mengatur suhu basal tubuh", "Merangsang pertumbuhan folikel, memacu ovulasi, dan memproduksi estrogen", "Merangsang LH surge, memicu produksi HCG, dan mempersiapkan plasenta", "Menghambat FSH, merangsang korpus luteum, dan memacu laktasi", "Menstimulasi pertumbuhan miometrium, menghambat implantasi, dan menekan imunitas"], "answer": 0, "explanation": "Fungsi utama PROGESTERON: (1) MEMPERSIAPKAN ENDOMETRIUM untuk implantasi (fase sekresi endometrium); (2) MENGHAMBAT KONTRAKSI MIOMETRIUM (mencegah persalinan prematur); (3) MENGATUR SUHU BASAL TUBUH (meningkat 0,2-0,5°C setelah ovulasi — digunakan dalam family planning); (4) Menstimulasi perkembangan alveoli kelenjar susu; (5) Menekan respons imun (agar janin tidak ditolak). Opsi B menggambarkan fungsi FSH/LH. Opsi C menggambarkan peran HCG. Opsi D tidak tepat. Opsi E salah — progesteron MEMFASILITASI implantasi, tidak menghambatnya.", "skdi": "— (Fisiologi reproduksi)"}, {"id": 63, "topic": "Fisiologi", "subtopic": "Endokrin", "question": "Apabila fetus kekurangan yodium selama kehamilan, maka kelainan yang paling sering terjadi adalah?", "options": ["Kretinisme", "Struma nodosa (gondok)", "Hipertiroidisme", "Krisis tiroid", "Sindrom Down"], "answer": 0, "explanation": "KRETINISME adalah gangguan perkembangan berat akibat defisiensi hormon tiroid (hipotiroid) SEJAK FETAL/NEONATAL. Hipotiroid kongenital akibat kekurangan yodium menyebabkan: retardasi mental, perawakan pendek, lidah besar, perut buncit, wajah khas (miksedema). Berbeda dengan GONDOK/STRUMA (B) yang adalah pembesaran kelenjar tiroid — lebih sering pada kekurangan yodium SETELAH lahir. Hipertiroidisme (C) justru kelebihan hormon. Krisis tiroid (D) adalah kondisi hipertiroid akut. Sindrom Down (E) adalah kelainan kromosom (trisomi 21).", "skdi": "— (Fisiologi endokrin)"}, {"id": 64, "topic": "Fisiologi", "subtopic": "Endokrin", "question": "Seorang mahasiswa berusia 18 tahun akan menghadapi ujian blok. Semalam tidur terlambat, pagi harinya gugup, berdebar-debar, mulut kering, telapak tangan berkeringat. Hormon apakah yang paling berperan pada kondisi tersebut?", "options": ["Kortisol dan katekolamin (epinefrin/norepinefrin)", "Prolaktin", "Melatonin", "Estrogen", "Insulin"], "answer": 0, "explanation": "Kondisi stres psikologis (gugup ujian) → aktivasi sistem saraf simpatis dan aksis HPA (Hypothalamus-Pituitary-Adrenal): (1) Medula adrenal melepaskan EPINEFRIN dan NOREPINEFRIN (katekolamin) → berdebar, keringat, mulut kering; (2) Korteks adrenal melepaskan KORTISOL → respon stres metabolik. Ini disebut respons 'fight-or-flight'. Prolaktin (B) untuk laktasi. Melatonin (C) untuk tidur. Estrogen (D) adalah hormon seksual wanita. Insulin (E) mengatur gula darah, tidak menyebabkan gejala di atas.", "skdi": "— (Fisiologi endokrin)"}];
+
+// ===== STATE =====
+let state = {
+  questions: [],      // shuffled display order [{orig, options, answerIdx}]
+  answers: {},        // display index -> chosen option index (in shuffled options)
+  flags: {},          // display index -> bool
+  current: 0,
+  started: false,
+  finished: false,
+  timerInterval: null,
+  secondsLeft: 90 * 60,
+  shuffleQ: true,
+  shuffleO: true,
+};
+
+// ===== UTILS =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem('cbt_premed3', JSON.stringify({
+      questions: state.questions.map(q => ({ origId: q.orig.id, ansIdx: q.answerIdx, optOrder: q.optOrder })),
+      answers: state.answers,
+      flags: state.flags,
+      current: state.current,
+      secondsLeft: state.secondsLeft,
+      shuffleQ: state.shuffleQ,
+      shuffleO: state.shuffleO,
+      started: state.started,
+      finished: state.finished,
+    }));
+  } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem('cbt_premed3');
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+
+function clearProgress() {
+  localStorage.removeItem('cbt_premed3');
+}
+
+// ===== INIT =====
+document.getElementById('total-count').textContent = BANK.length;
+
+const saved = loadProgress();
+// Show splash anyway to let user configure
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60);
+  const ss = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+}
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  const dur = parseInt(document.getElementById('opt-duration').value) || 90;
+  state.shuffleQ = document.getElementById('opt-shuffle-q').checked;
+  state.shuffleO = document.getElementById('opt-shuffle-o').checked;
+  state.secondsLeft = dur * 60;
+  clearProgress();
+  initQuiz();
+});
+
+function initQuiz(fromSave) {
+  if (fromSave) {
+    const sv = fromSave;
+    // reconstruct questions from saved
+    state.questions = sv.questions.map(sq => {
+      const orig = BANK.find(q => q.id === sq.origId);
+      const optOrder = sq.optOrder;
+      return { orig, optOrder, answerIdx: sq.ansIdx };
+    });
+    state.answers = sv.answers;
+    state.flags = sv.flags;
+    state.current = sv.current || 0;
+    state.secondsLeft = sv.secondsLeft || 90 * 60;
+    state.shuffleQ = sv.shuffleQ;
+    state.shuffleO = sv.shuffleO;
+    state.started = sv.started;
+    state.finished = sv.finished;
+    document.getElementById('toggle-shuffle').checked = state.shuffleQ;
+  } else {
+    let bank = [...BANK];
+    if (state.shuffleQ) bank = shuffle(bank);
+    state.questions = bank.map(orig => {
+      let optOrder;
+      if (state.shuffleO) {
+        const idxs = orig.options.map((_, i) => i);
+        optOrder = shuffle(idxs);
+      } else {
+        optOrder = orig.options.map((_, i) => i);
+      }
+      const answerIdx = optOrder.indexOf(orig.answer);
+      return { orig, optOrder, answerIdx };
+    });
+    state.answers = {};
+    state.flags = {};
+    state.current = 0;
+    state.started = false;
+    state.finished = false;
+    document.getElementById('toggle-shuffle').checked = state.shuffleQ;
+  }
+
+  // Show app
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  document.getElementById('result').classList.remove('active');
+
+  buildNav();
+  renderQuestion(state.current);
+  startTimer();
+}
+
+// ===== TIMER =====
+function startTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    if (state.finished) { clearInterval(state.timerInterval); return; }
+    state.secondsLeft--;
+    updateTimerDisplay();
+    if (state.secondsLeft <= 0) {
+      clearInterval(state.timerInterval);
+      alert('Waktu habis! Ujian akan dikirim secara otomatis.');
+      submitQuiz();
+    }
+    if (state.started) saveProgress();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-display');
+  el.textContent = fmtTime(state.secondsLeft);
+  el.className = '';
+  if (state.secondsLeft <= 300) el.classList.add('danger');
+  else if (state.secondsLeft <= 600) el.classList.add('warning');
+}
+
+// ===== NAV GRID =====
+function buildNav() {
+  const grid = document.getElementById('nav-grid');
+  grid.innerHTML = '';
+  state.questions.forEach((_, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn';
+    btn.textContent = i + 1;
+    btn.id = 'nav-' + i;
+    btn.addEventListener('click', () => goTo(i));
+    grid.appendChild(btn);
+  });
+  updateNav();
+}
+
+function updateNav() {
+  const total = state.questions.length;
+  let answered = 0;
+  state.questions.forEach((_, i) => {
+    const btn = document.getElementById('nav-' + i);
+    if (!btn) return;
+    btn.className = 'nav-btn';
+    const isAnswered = state.answers[i] !== undefined;
+    if (isAnswered) { btn.classList.add('answered'); answered++; }
+    if (state.flags[i]) btn.classList.add('flagged');
+    if (i === state.current) btn.classList.add('current');
+    if (state.finished) {
+      const correct = isAnswered && (state.answers[i] === state.questions[i].answerIdx);
+      if (isAnswered) btn.classList.remove('answered');
+      if (correct) btn.classList.add('answered');
+      else if (isAnswered) btn.classList.add('wrong');
+    }
+  });
+  document.getElementById('prog-fill').style.width = (answered / total * 100) + '%';
+  document.getElementById('prog-text').textContent = answered + ' / ' + total + ' dijawab';
+  const sub = document.getElementById('btn-submit');
+  if (state.finished) { sub.textContent = 'Lihat Hasil'; sub.classList.remove('disabled'); }
+  else if (answered === 0) sub.classList.add('disabled');
+  else sub.classList.remove('disabled');
+}
+
+// ===== RENDER QUESTION =====
+function renderQuestion(idx) {
+  const q = state.questions[idx];
+  const orig = q.orig;
+  state.current = idx;
+
+  document.getElementById('q-counter').textContent = 'Soal ' + (idx+1) + ' / ' + state.questions.length;
+  document.getElementById('q-number').textContent = 'Soal #' + (idx+1);
+  document.getElementById('q-topic').textContent = orig.topic;
+  document.getElementById('q-subtopic').textContent = orig.subtopic;
+  document.getElementById('q-text').textContent = orig.question;
+
+  const flagBtn = document.getElementById('btn-flag');
+  flagBtn.className = 'btn-flag' + (state.flags[idx] ? ' active' : '');
+  flagBtn.textContent = state.flags[idx] ? '🚩 Ditandai' : '🚩 Tandai Ragu';
+
+  // Options
+  const optEl = document.getElementById('options');
+  optEl.innerHTML = '';
+  const chosen = state.answers[idx];
+  const isRevealed = state.finished || chosen !== undefined;
+
+  q.optOrder.forEach((origOptIdx, displayIdx) => {
+    const text = orig.options[origOptIdx];
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    if (state.finished || chosen !== undefined) {
+      btn.classList.add('disabled');
+    }
+    const letter = String.fromCharCode(65 + displayIdx);
+    const isCorrect = displayIdx === q.answerIdx;
+    const isChosen = chosen === displayIdx;
+    if (isRevealed) {
+      if (isChosen && isCorrect) btn.classList.add('correct');
+      else if (isChosen && !isCorrect) btn.classList.add('wrong');
+      else if (isCorrect && (state.finished || isChosen !== undefined)) btn.classList.add('correct');
+    } else if (isChosen) {
+      btn.classList.add('selected');
+    }
+    btn.innerHTML = '<div class="opt-letter">'+ letter +'</div><div>' + escHtml(text) + '</div>';
+    if (!state.finished && chosen === undefined) {
+      btn.addEventListener('click', () => selectAnswer(idx, displayIdx));
+    }
+    optEl.appendChild(btn);
+  });
+
+  // Explanation
+  const expEl = document.getElementById('explanation');
+  if (isRevealed) {
+    expEl.classList.add('show');
+    const isCorrectAns = chosen !== undefined && chosen === q.answerIdx;
+    const expLabel = document.getElementById('exp-label');
+    expLabel.textContent = (chosen === undefined) ? 'Belum Dijawab' : (isCorrectAns ? '✓ Benar!' : '✗ Salah');
+    expLabel.className = 'exp-label ' + (chosen === undefined ? 'skip' : (isCorrectAns ? 'correct' : 'wrong'));
+    const correctLetter = String.fromCharCode(65 + q.answerIdx);
+    document.getElementById('exp-key').textContent = 'Kunci: ' + correctLetter + '. ' + orig.options[q.optOrder[q.answerIdx]];
+    document.getElementById('exp-skdi').textContent = 'SKDI: ' + orig.skdi;
+    document.getElementById('exp-text').textContent = orig.explanation;
+  } else {
+    expEl.classList.remove('show');
+  }
+
+  updateNav();
+
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').textContent = idx === state.questions.length - 1 ? 'Selesai' : 'Selanjutnya →';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ===== SELECT ANSWER =====
+function selectAnswer(idx, optIdx) {
+  if (state.answers[idx] !== undefined || state.finished) return;
+  if (!state.started) { state.started = true; }
+  state.answers[idx] = optIdx;
+  saveProgress();
+  renderQuestion(idx);
+}
+
+// ===== NAVIGATE =====
+function goTo(idx) {
+  if (state.finished) {
+    state.current = idx;
+    renderQuestion(idx);
+    return;
+  }
+  state.current = idx;
+  renderQuestion(idx);
+  saveProgress();
+}
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+  if (state.current > 0) goTo(state.current - 1);
+});
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (state.current < state.questions.length - 1) {
+    goTo(state.current + 1);
+  } else {
+    submitQuiz();
+  }
+});
+document.getElementById('btn-flag').addEventListener('click', () => {
+  state.flags[state.current] = !state.flags[state.current];
+  saveProgress();
+  renderQuestion(state.current);
+});
+document.getElementById('btn-submit').addEventListener('click', () => {
+  if (document.getElementById('btn-submit').classList.contains('disabled')) return;
+  if (state.finished) { showResult(); return; }
+  const unanswered = state.questions.length - Object.keys(state.answers).length;
+  if (unanswered > 0) {
+    if (!confirm('Masih ada ' + unanswered + ' soal belum dijawab. Lanjutkan?'')) return;
+  }
+  submitQuiz();
+});
+document.getElementById('toggle-shuffle').addEventListener('change', (e) => {
+  // Re-shuffle without losing answers (just visual toggle indicator)
+  state.shuffleQ = e.target.checked;
+});
+
+// ===== SUBMIT =====
+function submitQuiz() {
+  clearInterval(state.timerInterval);
+  state.finished = true;
+  saveProgress();
+  showResult();
+}
+
+// ===== RESULT =====
+function showResult() {
+  document.getElementById('app').classList.remove('active');
+  const resultEl = document.getElementById('result');
+  resultEl.classList.add('active');
+
+  const total = state.questions.length;
+  let correct = 0, wrong = 0, skip = 0;
+  const topicStats = {};
+
+  state.questions.forEach((q, i) => {
+    const topic = q.orig.topic;
+    if (!topicStats[topic]) topicStats[topic] = { correct: 0, wrong: 0, skip: 0, total: 0 };
+    topicStats[topic].total++;
+    const ans = state.answers[i];
+    if (ans === undefined) { skip++; topicStats[topic].skip++; }
+    else if (ans === q.answerIdx) { correct++; topicStats[topic].correct++; }
+    else { wrong++; topicStats[topic].wrong++; }
+  });
+
+  const pct = Math.round(correct / total * 100);
+  document.getElementById('res-score').textContent = correct + '/' + total;
+  document.getElementById('res-pct').textContent = pct + ' %';
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-skip').textContent = skip;
+
+  let emoji = '😔';
+  if (pct >= 90) emoji = '🏆';
+  else if (pct >= 75) emoji = '🎉';
+  else if (pct >= 60) emoji = '👍';
+  else if (pct >= 50) emoji = '📚';
+  document.getElementById('res-emoji').textContent = emoji;
+
+  // Breakdown per topic
+  const breakdown = Object.entries(topicStats).map(([t, s]) => {
+    const tp = Math.round(s.correct / s.total * 100);
+    return '<span style="margin-right:12px;"><b>' + t + '</b>: ' + s.correct + '/' + s.total + ' (' + tp + '%)</span>';
+  }).join('');
+  document.getElementById('res-breakdown').innerHTML = breakdown;
+
+  // Review
+  const reviewEl = document.getElementById('review-list');
+  reviewEl.innerHTML = '<h2>Pembahasan Lengkap</h2>';
+  state.questions.forEach((q, i) => {
+    const orig = q.orig;
+    const ans = state.answers[i];
+    const isCorrect = ans === q.answerIdx;
+    const isSkip = ans === undefined;
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    const badgeClass = isSkip ? 'skip' : (isCorrect ? 'correct' : 'wrong');
+    const badgeText = isSkip ? 'Belum Dijawab' : (isCorrect ? '✓ Benar' : '✗ Salah');
+    const userLetter = ans !== undefined ? String.fromCharCode(65 + ans) : '-';
+    const correctLetter = String.fromCharCode(65 + q.answerIdx);
+    const correctText = orig.options[q.optOrder[q.answerIdx]];
+    div.innerHTML = '<div class="q-badge"><span class="badge ' + badgeClass + '">' + badgeText + '</span><span class="badge" style="background:var(--card);color:var(--muted);">' + orig.topic + '</span><span class="badge" style="background:var(--card);color:var(--muted);">' + orig.subtopic + '</span></div>'
+      + '<div class="review-q"><b>' + (i+1) + '. </b>' + escHtml(orig.question) + '</div>'
+      + '<div class="review-ans">Jawaban kamu: <span class="ans-val ' + (isSkip ? ''' : (isCorrect ? 'c' : 'w')) + '">'+ (isSkip ? 'Tidak dijawab' : userLetter + '. ' + escHtml(orig.options[q.optOrder[ans]])) + '</span></div>'
+      + '<div class="review-ans">Jawaban benar: <span class="ans-val c">' + correctLetter + '. ' + escHtml(correctText) + '</span> &mdash; SKDI: ' + orig.skdi + '</div>'
+      + '<div class="review-exp">' + escHtml(orig.explanation) + '</div>';
+    reviewEl.appendChild(div);
+  });
+
+  // Render last question with answers revealed
+  renderQuestion(state.current);
+}
+
+document.getElementById('btn-restart').addEventListener('click', () => {
+  clearProgress();
+  state.finished = false;
+  state.started = false;
+  clearInterval(state.timerInterval);
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('splash').style.display = 'flex';
+});
+
+// Scroll nav to current
+function scrollNavToCurrent() {
+  const btn = document.getElementById('nav-' + state.current);
+  if (btn) btn.scrollIntoView({ block: 'nearest' });
+}
+</script>
+</body>
+</html>
